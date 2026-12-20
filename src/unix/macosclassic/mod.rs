@@ -16,8 +16,10 @@
 //! is aligned to 2; on PowerPC 64-bit integers are aligned to 8, so `time_t`, `off_t` and the
 //! structures that hold them have padding there that 68k does not.
 //!
-//! `errno` is one global variable (there is no `__errno` function); `strerror_r` is the XSI
-//! one, `__xpg_strerror_r`.
+//! `errno` is per thread: `__mac_errno_location` gives the calling thread's (on PowerPC each
+//! Multiprocessing Services task has its own, and there is no `errno` variable; on 68k, where
+//! threads are cooperative, it is the one global variable `errno`, also declared here).
+//! `strerror_r` is the XSI one, `__xpg_strerror_r`.
 
 use crate::prelude::*;
 
@@ -448,6 +450,10 @@ f! {
 // Every function and static here is defined by the C library's archives (libc.a, libmacos.a,
 // libmacrt.a) on both CPUs; gen-libc-macosclassic.py checks it.
 extern "C" {
+    // The calling thread's errno (C: errno is `(*__mac_errno_location())`).
+    pub fn __mac_errno_location() -> *mut c_int;
+    // 68k only: PowerPC's C library has no errno variable, one per MP task instead.
+    #[cfg(target_arch = "m68k")]
     pub static mut errno: c_int;
     pub static mut environ: *mut *mut c_char;
     pub static mut h_errno: c_int;
