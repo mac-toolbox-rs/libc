@@ -447,6 +447,60 @@ f! {
     }
 }
 
+// <macfile.h>: the Finder's information of a file (FInfo, 16 bytes).
+extern "C" {
+    pub fn mac_get_finder_info(path: *const c_char, info: *mut c_void) -> c_int;
+    pub fn mac_set_finder_info(path: *const c_char, info: *const c_void) -> c_int;
+}
+
+// <spawn.h>: programs start programs on PowerPC only. Both types are pointers in C.
+#[cfg(target_arch = "powerpc")]
+pub type posix_spawn_file_actions_t = *mut c_void;
+#[cfg(target_arch = "powerpc")]
+pub type posix_spawnattr_t = *mut c_void;
+
+#[cfg(target_arch = "powerpc")]
+extern "C" {
+    pub fn posix_spawn(
+        pid: *mut crate::pid_t,
+        path: *const c_char,
+        file_actions: *const posix_spawn_file_actions_t,
+        attrp: *const posix_spawnattr_t,
+        argv: *const *mut c_char,
+        envp: *const *mut c_char,
+    ) -> c_int;
+    pub fn posix_spawnp(
+        pid: *mut crate::pid_t,
+        file: *const c_char,
+        file_actions: *const posix_spawn_file_actions_t,
+        attrp: *const posix_spawnattr_t,
+        argv: *const *mut c_char,
+        envp: *const *mut c_char,
+    ) -> c_int;
+    pub fn posix_spawn_file_actions_init(actions: *mut posix_spawn_file_actions_t) -> c_int;
+    pub fn posix_spawn_file_actions_destroy(actions: *mut posix_spawn_file_actions_t) -> c_int;
+    pub fn posix_spawn_file_actions_addopen(
+        actions: *mut posix_spawn_file_actions_t,
+        fd: c_int,
+        path: *const c_char,
+        oflag: c_int,
+        mode: crate::mode_t,
+    ) -> c_int;
+    pub fn posix_spawn_file_actions_addclose(
+        actions: *mut posix_spawn_file_actions_t,
+        fd: c_int,
+    ) -> c_int;
+    pub fn posix_spawn_file_actions_adddup2(
+        actions: *mut posix_spawn_file_actions_t,
+        fd: c_int,
+        newfd: c_int,
+    ) -> c_int;
+    pub fn posix_spawn_file_actions_addchdir_np(
+        actions: *mut posix_spawn_file_actions_t,
+        path: *const c_char,
+    ) -> c_int;
+}
+
 // Every function and static here is defined by the C library's archives (libc.a, libmacos.a,
 // libmacrt.a) on both CPUs; gen-libc-macosclassic.py checks it.
 extern "C" {
