@@ -453,13 +453,10 @@ extern "C" {
     pub fn mac_set_finder_info(path: *const c_char, info: *const c_void) -> c_int;
 }
 
-// <spawn.h>: programs start programs on PowerPC only. Both types are pointers in C.
-#[cfg(target_arch = "powerpc")]
+// <spawn.h>: programs start programs. Both types are pointers in C.
 pub type posix_spawn_file_actions_t = *mut c_void;
-#[cfg(target_arch = "powerpc")]
 pub type posix_spawnattr_t = *mut c_void;
 
-#[cfg(target_arch = "powerpc")]
 extern "C" {
     pub fn posix_spawn(
         pid: *mut crate::pid_t,
